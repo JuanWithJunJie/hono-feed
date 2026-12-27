@@ -2,6 +2,50 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.7.0](https://github.com/betterlib/hono-feed/releases/tag/v1.7.0) - 2026-12-27
+
+### Features
+
+- **lint:** Warn when contentText leaves an RSS item without a body (#277)
+- **podcast:** Support podcast:soundbite (#242)
+- **podcast:** Support the owner attribute of podcast:locked (#286)
+- **podcast:** Support podcast:block (#287)
+- **podcast:** Support podcast:podping on RSS channels (#321)
+- **media:** Support the remaining media:content and media:thumbnail attributes (#323)
+- **opml:** Support docs and the remaining simple outline attributes (#324)
+- **paging:** Add paginateTotal for pages fetched from a database (#325)
+- **rss:** Emit a feed author without an email as dc:creator (#326)
+- Support comment counts on items (#327)
+- **lint:** Warn when podcast text is longer than the spec recommends (#328)
+- **websub:** Include the error when a hub request fails (#320)
+- **podcast:** Support podcast:chat (#330)
+- **podcast:** Support rel, country and several entries on podcast:location (#331)
+- Accept a Feed in the serializers, validateInput and lintInput (#332)
+- Allow items without a title (#334)
+- Add a stylesheet option for people who open a feed in a browser (#335)
+- **lint:** Warn about customXml prefixes that are not declared (#333)
+- **podcast:** Support podcast:value (#343)
+- **opml:** Support window state, custom attributes and namespaces (#346)
+- **podcast:** Support podcast:liveItem and podcast:contentLink (#344)
+- **media:** Support media:group and media metadata (#345)
+
+### Bug fixes
+
+- **rss:** Throw RangeError in rfc822 for invalid Date (#313)
+- **lint:** Skip title and future-date checks on invalid types (#314)
+- **rss:** Fall back to updated for RDF item dates (#315)
+- **serve:** Await any thenable from a lazy input or etagFrom (#316)
+- **rss:** Emit the channel image in RSS 1.1 (#317)
+- **validate:** Check the remaining required podcast fields (#318)
+- **lint:** Warn about a missing enclosure length only for RSS (#322)
+- Report an invalid baseUrl clearly (#319)
+- Don't throw for a deprecated version on Deno without --allow-env (#341)
+
+### Documentation
+
+- Add runnable examples (#347)
+- Explain what the Hono peer range promises (#348)
+
 ## [1.6.1](https://github.com/betterlib/hono-feed/releases/tag/v1.6.1) - 2026-12-24
 
 ### Bug fixes
@@ -463,6 +507,7 @@ No user-facing changes.
 
 - Add README and CONTRIBUTING
 
+[1.7.0]: https://github.com/betterlib/hono-feed/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/betterlib/hono-feed/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/betterlib/hono-feed/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/betterlib/hono-feed/compare/v1.4.1...v1.5.0
