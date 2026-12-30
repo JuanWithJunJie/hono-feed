@@ -32,6 +32,21 @@ describe('serializeCacheControl', () => {
     )
   })
 
+  it('keeps large numeric directives in RFC 9111 digits-only form', () => {
+    const huge = 1e21
+    const digits = '1000000000000000000000'
+    expect(
+      serializeCacheControl({
+        maxAge: huge,
+        sMaxAge: huge,
+        staleWhileRevalidate: huge,
+        staleIfError: huge,
+      }),
+    ).toBe(
+      `max-age=${digits}, s-maxage=${digits}, stale-while-revalidate=${digits}, stale-if-error=${digits}`,
+    )
+  })
+
   it('rejects NaN, Infinity, -Infinity, negative, and fractional numeric directives', () => {
     const directives = ['maxAge', 'sMaxAge', 'staleWhileRevalidate', 'staleIfError'] as const
     const invalid = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -1, 1.5]
