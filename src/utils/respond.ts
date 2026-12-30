@@ -120,6 +120,43 @@ const NOT_MODIFIED_OMITTED: ReadonlySet<string> = new Set(['Content-Type', 'Cont
 // Headers that hold a list, to which a middleware or the route may already have added its own values.
 const LIST_HEADERS = ['Vary', 'Link']
 
+// Split a `Link` value into its link-values; commas inside `<…>` or a quoted parameter don't separate them (RFC 8288 §3).
+function splitLinkValues(value: string): string[] {
+  const parts: string[] = []
+  let current = ''
+  let inTarget = false
+  let inQuotes = false
+  for (const char of value) {
+    if (char === '"' && !inTarget) inQuotes = !inQuotes
+    else if (char === '<' && !inQuotes) inTarget = true
+    else if (char === '>' && !inQuotes) inTarget = false
+    if (char === ',' && !inTarget && !inQuotes) {
+      parts.push(current.trim())
+      current = ''
+    } else {
+      current += char
+    }
+  }
+  if (current.trim()) parts.push(current.trim())
+  return parts
+}
+
+/** A list header with repeated values dropped, keeping the first of each, so `Vary: Accept` set by a middleware isn't repeated by ours. Field names in `Vary` compare case-insensitively (RFC 9110 §5.1), and `Vary: *` already covers everything, so it stands alone. */
+function dedupeListValue(name: string, value: string): string {
+  const parts =
+    name === 'Vary' ? value.split(',').map((field) => field.trim()) : splitLinkValues(value)
+  if (name === 'Vary' && parts.includes('*')) return '*'
+  const seen = new Set<string>()
+  return parts
+    .filter((part) => {
+      const key = name === 'Vary' ? part.toLowerCase() : part
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .join(', ')
+}
+
 /** Build a response with `send`, adding `Vary` and `Link` to the values already on the context instead of replacing them. */
 function sendWithHeaders(
   c: Context,
@@ -137,6 +174,15 @@ function sendWithHeaders(
     if (`, ${res.headers.get(name)}, `.includes(`, ${value}, `)) continue
     res.headers.append(name, value)
     c.res.headers.append(name, value)
+  }
+  // Whatever was already on the context is only visible merged into `res` now: before v4.8 a `c.header` value isn't on `c.res` yet, and reading `c.res` before `send` would create its default 404 response and leak its `Content-Type` into a 304. Drop any repeats the append created, on both responses for the takeover above.
+  for (const [name] of lists) {
+    const current = res.headers.get(name)
+    if (!current) continue
+    const deduped = dedupeListValue(name, current)
+    if (deduped === current) continue
+    res.headers.set(name, deduped)
+    c.res.headers.set(name, deduped)
   }
   return res
 }
