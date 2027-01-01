@@ -3,11 +3,11 @@ import { Hono } from 'hono'
 import { Feed, paginate, serveFeed } from 'hono-feed'
 
 const posts = [
-  { slug: 'one', title: 'The first post', date: new Date('2026-06-01T09:00:00Z') },
-  { slug: 'two', title: 'The second post', date: new Date('2026-06-02T09:00:00Z') },
-  { slug: 'three', title: 'The third post', date: new Date('2026-06-03T09:00:00Z') },
-  { slug: 'four', title: 'The fourth post', date: new Date('2026-06-04T09:00:00Z') },
   { slug: 'five', title: 'The fifth post', date: new Date('2026-06-05T09:00:00Z') },
+  { slug: 'four', title: 'The fourth post', date: new Date('2026-06-04T09:00:00Z') },
+  { slug: 'three', title: 'The third post', date: new Date('2026-06-03T09:00:00Z') },
+  { slug: 'two', title: 'The second post', date: new Date('2026-06-02T09:00:00Z') },
+  { slug: 'one', title: 'The first post', date: new Date('2026-06-01T09:00:00Z') },
 ]
 
 const app = new Hono()
@@ -34,7 +34,7 @@ app.get('/feed', (c) => {
       published: post.date,
     })
   }
-  return serveFeed(c, feed, { detectFromQuery: true })
+  return serveFeed(c, feed)
 })
 
 export default app
